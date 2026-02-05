@@ -1,0 +1,57 @@
+{
+  "id": "code-review-workflow",
+  "name": "Code Review & Documentation Pipeline",
+  "description": "Review code, generate documentation, and create unit tests",
+  "steps": [
+    {
+      "id": "step-review",
+      "name": "Review Code Quality",
+      "model": "kimi-k2p5",
+      "prompt": "Review the following code and identify any potential issues, improvements, and code smells:\n\ndef fibonacci(n):\n    if n <= 1:\n        return n\n    return fibonacci(n-1) + fibonacci(n-2)\n\nProvide a detailed analysis with specific recommendations.",
+      "completion_criteria": {
+        "type": "contains",
+        "value": "issue",
+        "max_retries": 2
+      },
+      "order": 0,
+      "max_retries": 2,
+      "temperature": 0.5,
+      "max_tokens": 1500,
+      "include_previous_output": false
+    },
+    {
+      "id": "step-docs",
+      "name": "Generate Documentation",
+      "model": "kimi-k2-instruct-0905",
+      "prompt": "Based on the code review analysis provided:\n\n{PREVIOUS_OUTPUT}\n\nNow generate comprehensive documentation for the fibonacci function including:\n- Function signature\n- Parameters and return types\n- Example usage\n- Performance considerations\n\nFormat as a Python docstring.",
+      "completion_criteria": {
+        "type": "contains",
+        "value": "\"\"\"",
+        "max_retries": 2
+      },
+      "order": 1,
+      "max_retries": 2,
+      "temperature": 0.3,
+      "max_tokens": 2000,
+      "include_previous_output": true
+    },
+    {
+      "id": "step-tests",
+      "name": "Create Unit Tests",
+      "model": "kimi-k2p5",
+      "prompt": "Create comprehensive pytest unit tests for the fibonacci function. Include:\n- Test for base cases (n=0, n=1)\n- Test for positive integers\n- Test for negative numbers\n- Performance test for larger values\n\nUse the documentation from the previous step as reference.",
+      "completion_criteria": {
+        "type": "contains",
+        "value": "def test_",
+        "max_retries": 3
+      },
+      "order": 2,
+      "max_retries": 3,
+      "temperature": 0.5,
+      "max_tokens": 2000,
+      "include_previous_output": false
+    }
+  ],
+  "created_at": "2026-02-05T00:00:00Z",
+  "updated_at": "2026-02-05T00:00:00Z"
+}
